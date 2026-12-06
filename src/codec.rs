@@ -2,7 +2,7 @@ use crate::Error::UnknownMessageType;
 use crate::codec::ReadMessage::{Failure, Success};
 use crate::{Error, Identity, Result};
 use bytes::{Buf, Bytes, BytesMut};
-use ssh_encoding::{Decode, Encode};
+use ssh_encoding::Encode;
 use ssh_key::{Algorithm, Certificate, PrivateKey, PublicKey, Signature};
 use std::io::{ErrorKind, Read, Write};
 
@@ -61,7 +61,7 @@ pub fn read_message(input: &mut dyn Read) -> Result<ReadMessage> {
             if buf.get_length()? != buf.len() {
                 return invalid_data("different inner and outer size");
             }
-            let sig = Signature::decode(&mut buf)?;
+            let sig = Signature::try_from(buf)?;
             Ok(ReadMessage::Signature(sig))
         }
         _ => Err(UnknownMessageType(t)),
